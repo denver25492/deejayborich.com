@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="DJ BORICH website content administration">
+    <title>Website Admin | DJ BORICH</title>
+    <link rel="icon" type="image/png" href="gallery/MAIN LOGO.png">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #090a0d;
+            --panel: #111318;
+            --panel-2: #171a20;
+            --text: #f7f7f8;
+            --muted: #a9adb7;
+            --accent: #c8ff38;
+            --danger: #ff8585;
+            --border: rgba(255, 255, 255, .12);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, rgba(200, 255, 56, .08), transparent 30rem), var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+        a { color: inherit; }
+        button, input, textarea { font: inherit; }
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 100px;
+            padding: 8px clamp(20px, 5vw, 72px);
+            border-bottom: 1px solid var(--border);
+        }
+        .brand-logo { width: 94px; height: 84px; object-fit: contain; }
+        .back-link { color: var(--muted); text-decoration: none; }
+        .back-link:hover { color: var(--accent); }
+        .admin-wrap { width: min(1120px, 92vw); margin: 38px auto 80px; }
+        .login-panel, .dashboard, .setup-warning {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: rgba(17, 19, 24, .96);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .22);
+        }
+        .login-panel { max-width: 520px; margin: 7vh auto; padding: clamp(24px, 5vw, 42px); }
+        .dashboard { padding: clamp(20px, 4vw, 40px); }
+        .setup-warning { margin: 0 auto 24px; padding: 18px 22px; color: var(--muted); line-height: 1.65; }
+        .setup-warning strong { color: var(--accent); }
+        .setup-warning a { color: var(--accent); }
+        .eyebrow { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+        h1, h2, h3 { margin-top: 0; }
+        h1 { margin-bottom: 10px; font-size: clamp(30px, 5vw, 42px); }
+        h1 span { color: var(--accent); }
+        h2 { margin-bottom: 10px; font-size: 25px; }
+        h3 { margin-bottom: 16px; }
+        .muted, .helper { color: var(--muted); line-height: 1.6; }
+        form { display: grid; gap: 16px; }
+        label { display: grid; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+        input, textarea, select {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 13px;
+            background: var(--panel-2);
+            color: var(--text);
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        select { color-scheme: dark; }
+        input[type="file"] { padding: 10px; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+        input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .check-label { display: flex; align-items: center; gap: 10px; }
+        .btn {
+            min-height: 44px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 10px 15px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 800;
+        }
+        .btn:disabled { cursor: not-allowed; opacity: .5; }
+        .btn-primary { border-color: var(--accent); background: var(--accent); color: #10120b; }
+        .btn-danger { border-color: rgba(255, 133, 133, .4); color: var(--danger); }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+        .status { min-height: 20px; margin: 0; color: var(--accent); font-size: 13px; line-height: 1.5; }
+        .status.error { color: var(--danger); }
+        .hidden { display: none !important; }
+        .dash-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+        .dash-head h1 { margin: 0; }
+        .dash-head p { margin: 8px 0 0; }
+        .warning { margin: 0 0 24px; padding: 13px 15px; border: 1px solid rgba(200, 255, 56, .22); border-radius: 8px; color: var(--muted); line-height: 1.6; }
+        .warning strong { color: var(--accent); }
+        .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+        .admin-tab { border: 1px solid var(--border); border-radius: 999px; padding: 10px 15px; background: transparent; color: var(--muted); cursor: pointer; }
+        .admin-tab[aria-selected="true"] { border-color: var(--accent); background: rgba(200, 255, 56, .1); color: var(--accent); }
+        .admin-panel { display: none; }
+        .admin-panel.active { display: block; }
+        .admin-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+        .manager-card { min-width: 0; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--border); border-radius: 12px; background: rgba(255, 255, 255, .02); }
+        .manager-card > p { margin-top: -6px; }
+        .record-list { display: grid; gap: 10px; margin-top: 20px; }
+        .record-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--border); border-radius: 9px; }
+        .record-thumb, .record-placeholder { width: 72px; height: 64px; border-radius: 6px; object-fit: contain; background: var(--panel-2); }
+        .record-copy { min-width: 0; }
+        .record-copy strong, .record-copy span { display: block; overflow-wrap: anywhere; }
+        .record-copy span { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+        .record-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px; }
+        .record-actions .btn { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+        .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; }
+        .preview-grid img { width: 100%; height: 100px; border: 1px solid var(--border); border-radius: 6px; object-fit: contain; background: var(--panel-2); }
+        .helper { margin: -5px 0 0; font-size: 12px; }
+        .social-admin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .custom-social-list { display: grid; gap: 12px; }
+        .custom-social-row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr) auto; align-items: end; gap: 12px; }
+        .custom-social-row .btn { margin-bottom: 1px; }
+        @media (max-width: 760px) {
+            .admin-columns { grid-template-columns: 1fr; }
+            .record-row { grid-template-columns: 58px minmax(0, 1fr); }
+            .record-thumb, .record-placeholder { width: 58px; height: 58px; }
+            .record-actions { grid-column: 1 / -1; justify-content: flex-start; }
+        }
+        @media (max-width: 520px) {
+            .site-header { min-height: 88px; }
+            .brand-logo { width: 80px; height: 76px; }
+            .dash-head { align-items: stretch; flex-direction: column; }
+            .social-admin-grid { grid-template-columns: 1fr; }
+            .custom-social-row { grid-template-columns: 1fr; }
+            .admin-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a href="Index.html" aria-label="DJ BORICH website">
+            <img class="brand-logo" src="gallery/MAIN LOGO.png" alt="DJ BORICH">
+        </a>
+        <a class="back-link" href="Index.html">← View public website</a>
+    </header>
+
+    <main class="admin-wrap">
+        <aside class="setup-warning hidden" id="setupWarning" role="status">
+            <strong>Supabase setup is required.</strong>
+            Run the one-time steps in <a href="SUPABASE_SETUP.md">SUPABASE_SETUP.md</a>, then add your project URL and public anon key to <code>js/supabase-config.js</code>. Never add a service-role key to the website.
+        </aside>
+
+        <section class="login-panel" id="loginPanel" aria-labelledby="loginTitle">
+            <p class="eyebrow">Private content studio</p>
+            <h1 id="loginTitle">Website <span>admin</span></h1>
+            <p class="muted">Sign in with the admin account created in your Supabase project.</p>
+            <form id="loginForm">
+                <label>Email address
+                    <input id="adminEmail" type="email" required autocomplete="username" placeholder="you@example.com">
+                </label>
+                <label>Password
+                    <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Your password">
+                </label>
+                <button class="btn btn-primary" id="loginButton" type="submit">Sign in ↗</button>
+                <p class="status" id="loginStatus" role="alert"></p>
+            </form>
+        </section>
+
+        <section class="dashboard hidden" id="dashboard" aria-labelledby="dashboardTitle">
+            <div class="dash-head">
+                <div>
+                    <p class="eyebrow">Control center</p>
+                    <h1 id="dashboardTitle">Manage your website</h1>
+                    <p class="muted">Changes save online and appear on the public website.</p>
+                </div>
+                <button class="btn" id="logoutButton" type="button">Sign out</button>
+            </div>
+
+            <p class="warning"><strong>Public publishing:</strong> Upcoming events, event types, gallery photos, and contact details are visible to website visitors. Admin editing stays protected by your Supabase account.</p>
+            <p class="status" id="dashboardStatus" role="status"></p>
+
+            <nav class="admin-tabs" role="tablist" aria-label="Website content">
+                <button class="admin-tab" type="button" role="tab" data-panel-target="homePanel" aria-selected="true">Home</button>
+                <button class="admin-tab" type="button" role="tab" data-panel-target="eventsPanel" aria-selected="false">Events</button>
+                <button class="admin-tab" type="button" role="tab" data-panel-target="galleryPanel" aria-selected="false">Gallery</button>
+                <button class="admin-tab" type="button" role="tab" data-panel-target="contactsPanel" aria-selected="false">Contacts</button>
+            </nav>
+
+            <section class="admin-panel active" id="homePanel" role="tabpanel">
+                <div class="manager-card">
+                    <h2>Home page introduction</h2>
+                    <p class="muted">This text appears in the main hero. Upcoming dates are managed under Events.</p>
+                    <form id="homeForm">
+                        <label>Short intro line
+                            <input id="heroKickerInput" maxlength="80" required>
+                        </label>
+                        <label>Main headline
+                            <input id="heroTitleInput" maxlength="100" required>
+                        </label>
+                        <label>Introduction
+                            <textarea id="heroDescriptionInput" maxlength="400" required></textarea>
+                        </label>
+                        <label>Home page photo
+                            <input id="heroImageInput" type="file" accept="image/jpeg,image/png,image/webp">
+                        </label>
+                        <p class="helper">Upload a JPG, PNG, or WebP image up to 8 MB. Leave empty to keep the current photo.</p>
+                        <div class="preview-grid hidden" id="heroImagePreview"></div>
+                        <button class="btn btn-primary" type="submit">Save home page</button>
+                        <p class="status" id="homeStatus" role="status"></p>
+                    </form>
+                </div>
+            </section>
+
+            <section class="admin-panel" id="eventsPanel" role="tabpanel">
+                <div class="admin-columns">
+                    <section class="manager-card">
+                        <h2>Upcoming events</h2>
+                        <p class="muted">Add dates to show them at the start of Events. Past dates stop appearing publicly.</p>
+                        <form id="upcomingForm">
+                            <input id="upcomingId" type="hidden">
+                            <label>Event name
+                                <input id="upcomingTitle" maxlength="100" required placeholder="Summer music night">
+                            </label>
+                            <label>Date and time
+                                <input id="upcomingStartsAt" type="datetime-local" required>
+                            </label>
+                            <label>Venue
+                                <input id="upcomingVenue" maxlength="140" placeholder="Venue or town">
+                            </label>
+                            <label>Event details
+                                <textarea id="upcomingDescription" maxlength="500" placeholder="Share a few details"></textarea>
+                            </label>
+                            <label>Poster or event photo
+                                <input id="upcomingImage" type="file" accept="image/jpeg,image/png,image/webp">
+                            </label>
+                            <div class="preview-grid hidden" id="upcomingPreview"></div>
+                            <label class="check-label"><input id="upcomingPublished" type="checkbox" checked> Publish this event</label>
+                            <div class="btn-row">
+                                <button class="btn btn-primary" id="upcomingSubmit" type="submit">Add upcoming event</button>
+                                <button class="btn" type="reset">Clear</button>
+                            </div>
+                            <p class="status" id="upcomingStatus" role="status"></p>
+                        </form>
+                        <div class="record-list" id="upcomingList" aria-live="polite"></div>
+                    </section>
+
+                    <section class="manager-card">
+                        <h2>Event types</h2>
+                        <p class="muted">Describe your event services and add a photo for each one.</p>
+                        <form id="eventTypeForm">
+                            <input id="eventTypeId" type="hidden">
+                            <label>Event type
+                                <input id="eventTypeTitle" maxlength="80" required placeholder="Weddings">
+                            </label>
+                            <label>Description
+                                <textarea id="eventTypeDescription" maxlength="400" required placeholder="Describe the music, hosting, and setup you provide"></textarea>
+                            </label>
+                            <label>Event photo
+                                <input id="eventTypeImage" type="file" accept="image/jpeg,image/png,image/webp">
+                            </label>
+                            <div class="preview-grid hidden" id="eventTypePreview"></div>
+                            <label class="check-label"><input id="eventTypeVisible" type="checkbox" checked> Show on the public website</label>
+                            <div class="btn-row">
+                                <button class="btn btn-primary" id="eventTypeSubmit" type="submit">Add event type</button>
+                                <button class="btn" type="reset">Clear</button>
+                            </div>
+                            <p class="status" id="eventTypeStatus" role="status"></p>
+                        </form>
+                        <div class="record-list" id="eventTypeList" aria-live="polite"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="admin-panel" id="galleryPanel" role="tabpanel">
+                <div class="manager-card">
+                    <h2>Completed event photos</h2>
+                    <p class="muted">Choose an event type and add up to 12 photos per post. Add multiple posts to show more photos for the same event type.</p>
+                    <form id="galleryForm">
+                        <input id="galleryId" type="hidden">
+                        <label>Event type
+                            <select id="galleryEventType" required>
+                                <option value="" selected disabled>Select an event type</option>
+                            </select>
+                        </label>
+                        <label>Gallery title
+                            <input id="galleryTitle" maxlength="100" required placeholder="A night to remember">
+                        </label>
+                        <label>Place or venue
+                            <input id="galleryLocation" maxlength="120" placeholder="Town or venue">
+                        </label>
+                        <label>Caption
+                            <textarea id="galleryDescription" maxlength="400" placeholder="Add a short description"></textarea>
+                        </label>
+                        <label>Photos
+                            <input id="galleryImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                        </label>
+                        <p class="helper" id="galleryImageHelp">Select multiple photos at once (up to 12 per post). Edit a post to add more photos, or create another post for the same event type.</p>
+                        <div class="preview-grid hidden" id="galleryPreview"></div>
+                        <div class="btn-row">
+                            <button class="btn btn-primary" id="gallerySubmit" type="submit">Add to gallery</button>
+                            <button class="btn" type="reset">Clear</button>
+                        </div>
+                        <p class="status" id="galleryStatus" role="status"></p>
+                    </form>
+                    <div class="record-list" id="galleryList" aria-live="polite"></div>
+                </div>
+            </section>
+
+            <section class="admin-panel" id="contactsPanel" role="tabpanel">
+                <div class="manager-card">
+                    <h2>Contact details and online handles</h2>
+                    <p class="muted">These details appear in the Contacts section and are used by the enquiry buttons.</p>
+                    <form id="contactsForm">
+                        <div class="social-admin-grid">
+                            <label>WhatsApp number (include country code)
+                                <input id="whatsappInput" maxlength="24" required placeholder="254792523556">
+                            </label>
+                            <label>Contact email
+                                <input id="emailInput" type="email" maxlength="160" placeholder="you@example.com">
+                            </label>
+                        </div>
+                        <div class="social-admin-grid">
+                            <label>HearThis URL<input id="hearThisInput" type="url" placeholder="https://hearthis.at/"></label>
+                            <label>YouTube URL<input id="youtubeInput" type="url" placeholder="https://youtube.com/@"></label>
+                            <label>TikTok URL<input id="tiktokInput" type="url" placeholder="https://www.tiktok.com/@"></label>
+                            <label>Facebook URL<input id="facebookInput" type="url" placeholder="https://www.facebook.com/"></label>
+                            <label>Instagram URL<input id="instagramInput" type="url" placeholder="https://www.instagram.com/"></label>
+                        </div>
+                        <h3>More online handles</h3>
+                        <div class="custom-social-list" id="customSocialList"></div>
+                        <button class="btn" id="addSocialLink" type="button">Add another handle +</button>
+                        <button class="btn btn-primary" type="submit">Save contact details</button>
+                        <p class="status" id="contactsStatus" role="status"></p>
+                    </form>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
